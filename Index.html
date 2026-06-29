@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Matrix of Love</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        body {
+            background-color: #000;
+            overflow: hidden;
+            font-family: 'Courier New', Courier, monospace;
+        }
+        canvas {
+            display: block;
+        }
+        /* ข้อความตรงกลาง */
+        #message-container {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            text-align: center;
+            color: #ff4d6d;
+            font-size: 3rem;
+            font-weight: bold;
+            text-shadow: 0 0 20px #ff4d6d, 0 0 40px #ff4d6d;
+            display: none; /* ซ่อนไว้ก่อน */
+            animation: pulse 1.5s infinite alternate;
+        }
+        @keyframes pulse {
+            from { transform: translate(-50%, -50%) scale(0.95); }
+            to { transform: translate(-50%, -50%) scale(1.05); }
+        }
+    </style>
+</head>
+<body>
+
+    <canvas id="matrix"></canvas>
+    <div id="message-container" id="text">❤️I Love You❤️</div>
+
+    <script>
+        const canvas = document.getElementById('matrix');
+        const ctx = canvas.getContext('2d');
+
+        canvas.width = window.innerWidth;
+        canvas.height = window.innerHeight;
+
+        // ตัวอักษรดิจิตอล (ในคลิปจะเป็นสีชมพู)
+        const katakana = '0123456789ABCDEFGHIJKLMNOPQRSTUVWXYZ❤️LOVE';
+        const alphabet = katakana.split('');
+
+        const fontSize = 16;
+        const columns = canvas.width / fontSize;
+
+        const rainDrops = [];
+
+        for (let x = 0; x < columns; x++) {
+            rainDrops[x] = 1;
+        }
+
+        // ฟังก์ชันวาด Matrix Rain
+        const draw = () => {
+            // ใช้สีดำโปร่งแสงเพื่อให้เกิด Effect เงาตามหลัง (Trail)
+            ctx.fillStyle = 'rgba(0, 0, 0, 0.05)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            // เปลี่ยนสีตัวอักษรเป็นสีชมพูแบบในคลิป
+            ctx.fillStyle = '#ff6b8b'; 
+            ctx.font = fontSize + 'px monospace';
+
+            for (let i = 0; i < rainDrops.length; i++) {
+                const text = alphabet[Math.floor(Math.random() * alphabet.length)];
+                ctx.fillText(text, i * fontSize, rainDrops[i] * fontSize);
+
+                if (rainDrops[i] * fontSize > canvas.height && Math.random() > 0.975) {
+                    rainDrops[i] = 0;
+                }
+                rainDrops[i]++;
+            }
+        };
+
+        // รัน Matrix Rain
+        const matrixInterval = setInterval(draw, 30);
+
+        // --- ระบบเล่นตามเวลา (Timeline) แบบในคลิป ---
+        const messageContainer = document.getElementById('message-container');
+        
+        // หลังจากผ่านไป 5 วินาที ให้แสดงข้อความบอกรักขึ้นมากลางจอ
+        setTimeout(() => {
+            messageContainer.style.display = 'block';
+        }, 5000);
+
+    </script>
+</body>
+</html>
